@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block crumb %}Reports{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Reports &amp; analytics</h3><p>Coverage, spending and expiry forecast.</p></div><a class="btn btn-outline-secondary" href="{{ url_for('vault.export') }}"><i class="bi bi-download"></i> Export CSV</a></div>
+<div class="row g-3 mb-4">{% for l,v,ic,c in [('Value under warranty','{:,.0f}'.format(covered_value),'shield-check','g'),('Covered items',covered ~ ' of ' ~ n,'box-seam','i'),('Open claims',open_claims,'tools','y'),('Total claims',claims,'clipboard-check','r')] %}
+<div class="col-6 col-xl-3"><div class="card kpi"><div class="ic ic-{{ c }}"><i class="bi bi-{{ ic }}"></i></div><div><small>{{ l }}</small><h2>{{ v }}</h2></div></div></div>{% endfor %}</div>
+<div class="row g-3 mb-3"><div class="col-lg-7"><div class="card p-3"><h6>Expiry forecast · next 12 months</h6><canvas id="f" height="130"></canvas></div></div>
+<div class="col-lg-5"><div class="card p-3"><h6>Spend by category</h6><canvas id="cat" height="190"></canvas></div></div></div>
+<div class="row g-3"><div class="col-lg-7"><div class="card p-3"><h6>Purchases · last 12 months</h6><canvas id="sp" height="130"></canvas></div></div>
+<div class="col-lg-5"><div class="card p-3 mb-3"><h6>Top stores by spend</h6>{% for s,v in top_stores %}<div class="d-flex justify-content-between py-2 border-top"><span>{{ s }}</span><b>{{ '{:,.0f}'.format(v) }}</b></div>{% else %}<p class="text-secondary small mb-0">No data.</p>{% endfor %}</div>
+<div class="card p-3"><h6>Next to expire</h6>{% for i in upcoming %}<a class="up-item" href="{{ url_for('vault.detail', iid=i.id) }}"><div class="days bg-{{ i.status|badge }} bg-opacity-10 text-{{ i.status|badge }}">{{ i.days_left }}<small>days</small></div><div class="flex-grow-1 fw-semibold">{{ i.title }}</div></a>{% else %}<p class="text-secondary small mb-0">Nothing upcoming.</p>{% endfor %}</div></div></div>{% endblock %}
+{% block scripts %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script>
+Chart.defaults.color=getComputedStyle(document.body).color;Chart.defaults.font.family='Inter';
+const grid={y:{beginAtZero:true,grid:{color:'rgba(128,128,128,.15)'},ticks:{precision:0}},x:{grid:{display:false}}};
+new Chart(f,{type:'bar',data:{labels:{{ f_labels|tojson }},datasets:[{data:{{ forecast|tojson }},backgroundColor:'#f59e0b',borderRadius:6}]},options:{plugins:{legend:{display:false}},scales:grid}});
+new Chart(sp,{type:'line',data:{labels:{{ s_labels|tojson }},datasets:[{data:{{ spend_m|tojson }},borderColor:'#4f46e5',backgroundColor:'rgba(79,70,229,.12)',fill:true,tension:.35}]},options:{plugins:{legend:{display:false}},scales:{...grid,y:{...grid.y,ticks:{precision:0}}}}});
+new Chart(cat,{type:'doughnut',data:{labels:{{ by_cat.keys()|list|tojson }},datasets:[{data:{{ by_cat.values()|list|tojson }},backgroundColor:['#4f46e5','#06b6d4','#16a34a','#f59e0b','#dc2626','#64748b'],borderWidth:0}]},options:{cutout:'62%',plugins:{legend:{position:'bottom'}}}});
+</script>{% endblock %}

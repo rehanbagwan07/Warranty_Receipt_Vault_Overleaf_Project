@@ -1,0 +1,38 @@
+{% extends "base.html" %}{% block crumb %}Company Workspaces{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Workspaces &amp; Company Onboarding</h3><p>Switch between your authorized companies, personal vault, or register a new company.</p></div>
+{% if not current_user.is_super_admin %}
+<form method="post" action="{{ url_for('company.switch_personal') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-secondary">Personal Product Vault</button></form>
+{% endif %}</div>
+
+<div class="row g-4"><div class="col-lg-6">
+<div class="card p-4 mb-4"><h5>Your Company Memberships</h5>
+{% for m in memberships %}
+<div class="border rounded p-3 mb-2 d-flex justify-content-between align-items-center">
+  <div><b>{{ m.company.name }}</b> <span class="badge bg-{{ m.company.status|badge }}">{{ m.company.status }}</span>
+  <div class="small text-secondary">Role: <b>{{ m.role_name }}</b> · {{ m.company.business_type }}</div></div>
+  <form method="post" action="{{ url_for('company.switch_company', cid=m.company_id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-primary">Open workspace</button></form>
+</div>
+{% else %}<p class="text-secondary mb-0">You are not yet part of any company workspace.</p>{% endfor %}
+{% if all_companies %}
+<hr><h6>All Platform Companies (Super Admin)</h6>
+{% for c in all_companies %}
+<div class="border rounded p-2 mb-2 d-flex justify-content-between align-items-center">
+  <div><b>{{ c.name }}</b> <span class="badge bg-{{ c.status|badge }}">{{ c.status }}</span></div>
+  <form method="post" action="{{ url_for('company.switch_company', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-primary">Inspect</button></form>
+</div>
+{% endfor %}{% endif %}
+</div></div>
+
+<div class="col-lg-6"><div class="card p-4"><h5>Register a New Company</h5>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row g-2">
+  <div class="col-12"><label class="form-label">Company name *</label><input class="form-control" name="name" required></div>
+  <div class="col-md-6"><label class="form-label">Business type</label><select class="form-select" name="business_type"><option>Electronics Retailer</option><option>Electronics Distributor</option><option>Home Appliance Retailer</option><option>Manufacturer</option><option>Authorized Service Partner</option></select></div>
+  <div class="col-md-6"><label class="form-label">Brand color</label><input class="form-control form-control-color w-100" type="color" name="brand_color" value="#4f46e5"></div>
+  <div class="col-md-6"><label class="form-label">Contact email</label><input class="form-control" type="email" name="email" value="{{ current_user.email }}"></div>
+  <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone"></div>
+  <div class="col-md-6"><label class="form-label">City</label><input class="form-control" name="city"></div>
+  <div class="col-md-6"><label class="form-label">State</label><input class="form-control" name="state"></div>
+  <div class="col-12"><label class="form-label">Address</label><input class="form-control" name="address"></div>
+</div>
+<button class="btn btn-primary mt-3">Create company workspace</button></form></div></div></div>{% endblock %}

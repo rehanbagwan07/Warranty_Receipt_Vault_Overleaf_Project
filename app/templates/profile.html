@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block body %}<div class="card mx-auto" style="max-width:520px"><div class="card-body p-4"><h4>My profile</h4><p class="text-muted">{{ current_user.email }}</p>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="form-label">Name</label><input class="form-control mb-2" name="name" value="{{ current_user.name }}">
+<label class="form-label">Remind me this many days before expiry</label><input class="form-control mb-2" type="number" min="1" max="365" name="remind_days" value="{{ current_user.remind_days }}">
+<div class="form-check mb-3"><input class="form-check-input" type="checkbox" name="email_alerts" id="e" {{ 'checked' if current_user.email_alerts }}><label class="form-check-label" for="e">Also send email reminders</label></div>
+<hr><h6>Change password (optional)</h6><input class="form-control mb-2" type="password" name="current_password" placeholder="Current password"><input class="form-control mb-3" type="password" name="new_password" placeholder="New password">
+<button class="btn btn-primary">Save</button></form></div></div>{% endblock %}

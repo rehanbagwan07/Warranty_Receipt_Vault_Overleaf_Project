@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block crumb %}Register Service Centre{% endblock %}{% block body %}
+<div class="card p-4 mx-auto" style="max-width:720px"><h4>Register Authorized Service Centre</h4>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row g-2 mt-1">
+  <div class="col-md-8"><label class="form-label">Service Centre Name *</label><input class="form-control" name="name" required></div>
+  <div class="col-md-4"><label class="form-label">Registration No.</label><input class="form-control" name="registration_number"></div>
+  <div class="col-md-6"><label class="form-label">Contact Person</label><input class="form-control" name="contact_person"></div>
+  <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" type="email" name="email"></div>
+  <div class="col-md-4"><label class="form-label">Phone</label><input class="form-control" name="phone"></div>
+  <div class="col-md-4"><label class="form-label">City</label><input class="form-control" name="city"></div>
+  <div class="col-md-4"><label class="form-label">State</label><input class="form-control" name="state"></div>
+  <div class="col-md-4"><label class="form-label">PIN Code</label><input class="form-control" name="pin_code"></div>
+  <div class="col-md-8"><label class="form-label">Address</label><input class="form-control" name="address"></div>
+  <div class="col-md-6"><label class="form-label">Supported Brands (comma separated)</label><input class="form-control" name="brands" placeholder="Samsung, Apple, LG"></div>
+  <div class="col-md-6"><label class="form-label">Supported Categories</label><input class="form-control" name="supported_categories" value="Electronics,Appliances"></div>
+  <div class="col-12"><label class="form-label">Operating Hours</label><input class="form-control" name="operating_hours" value="09:00-18:00 Mon-Sat"></div>
+</div>
+<button class="btn btn-primary mt-3">Register service centre</button></form></div>{% endblock %}

@@ -1,0 +1,31 @@
+{% extends "base.html" %}{% block crumb %}Platform Super Admin{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Administration &amp; Platform Health</h3><p>Manage tenants, users, claims and system-wide compliance logs.</p></div>
+<span class="badge bg-{{ 'success' if db_ok else 'danger' }} fs-6">System Health: {{ 'Healthy' if db_ok else 'Degraded' }}</span></div>
+
+<div class="row g-3 mb-4 text-center">
+{% for k,v in [('Companies',stats['companies']),('Active Tenants',stats['active_tenants']),('Suspended',stats['suspended_tenants']),('Users',stats['users']),('Products',stats['items']),('Claims',stats['claims']),('Service Centres',stats['service_centres']),('Appointments',stats['appointments'])] %}
+<div class="col-6 col-md-3"><div class="card stat p-3"><small class="text-secondary">{{ k }}</small><h2 class="mb-0">{{ v }}</h2></div></div>{% endfor %}</div>
+
+<div class="card mb-4"><div class="card-body"><h5>Companies / Tenants</h5>
+<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Company</th><th>Type</th><th>City</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in companies %}<tr><td><b>{{ c.name }}</b><div class="small text-secondary">{{ c.slug }}</div></td><td>{{ c.business_type }}</td><td>{{ c.city or '—' }}</td>
+<td><span class="badge bg-{{ c.status|badge }}">{{ c.status }}</span></td>
+<td><form method="post" action="{{ url_for('admin.toggle_company', cid=c.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-{{ 'danger' if c.status=='active' else 'success' }}">{{ 'Suspend' if c.status=='active' else 'Activate' }}</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">No companies registered.</td></tr>{% endfor %}</tbody></table></div></div></div>
+
+<div class="card mb-4"><div class="card-body"><div class="d-flex justify-content-between mb-2"><h5>Platform Users</h5><form class="d-flex gap-2"><input class="form-control form-control-sm" name="q" value="{{ q }}" placeholder="Search users"><button class="btn btn-sm btn-primary">Search</button></form></div>
+<div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Items</th><th>Status</th><th></th></tr></thead><tbody>
+{% for u in users %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td><span class="badge bg-secondary">{{ u.normalized_role }}</span></td><td>{{ u.items|length }}</td><td>{{ 'Active' if u.active else 'Disabled' }}</td><td class="text-nowrap d-flex gap-1">
+<form method="post" action="{{ url_for('admin.toggle', uid=u.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-warning">{{ 'Disable' if u.active else 'Enable' }}</button></form>
+<form method="post" action="{{ url_for('admin.delete_user', uid=u.id) }}" onsubmit="return confirm('Delete user and all their records?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Delete</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">No users.</td></tr>{% endfor %}</tbody></table></div></div></div>
+
+<div class="card mb-4"><div class="card-body"><h5>Recent product records</h5><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Owner</th><th>Item</th><th>Company</th><th>Status</th><th></th></tr></thead><tbody>
+{% for i in items %}<tr><td>{{ i.owner.email }}</td><td>{{ i.title }}</td><td>{{ i.company.name if i.company else 'Personal' }}</td><td><span class="badge bg-{{ i.status|badge }}">{{ i.status }}</span></td>
+<td><form method="post" action="{{ url_for('admin.delete_item', iid=i.id) }}" onsubmit="return confirm('Remove record?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Remove</button></form></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">No records.</td></tr>{% endfor %}</tbody></table></div></div></div>
+
+<div class="card"><div class="card-body"><h5><i class="bi bi-shield-check"></i> Audit log</h5><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Time (UTC)</th><th>Action</th><th>Detail</th><th>User</th><th>Company</th><th>IP</th></tr></thead><tbody>
+{% for l in logs %}<tr><td>{{ l.created_at.strftime('%d %b %H:%M:%S') }}</td><td><code>{{ l.action }}</code></td><td>{{ l.detail }}</td><td>{{ l.user_id or '—' }}</td><td>{{ l.company_id or '—' }}</td><td>{{ l.ip }}</td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">No events yet.</td></tr>{% endfor %}</tbody></table></div></div></div>
+{% endblock %}

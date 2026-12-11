@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block crumb %}Company Settings{% endblock %}{% block body %}
+<div class="card p-4 mx-auto" style="max-width:720px"><h4>Company Profile &amp; Branding</h4>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row g-3 mt-1">
+  <div class="col-md-8"><label class="form-label">Company Name</label><input class="form-control" name="name" value="{{ company.name }}" required></div>
+  <div class="col-md-4"><label class="form-label">Brand Color</label><input class="form-control form-control-color w-100" type="color" name="brand_color" value="{{ company.brand_color }}"></div>
+  <div class="col-md-6"><label class="form-label">Business Type</label><input class="form-control" name="business_type" value="{{ company.business_type }}"></div>
+  <div class="col-md-6"><label class="form-label">Registration / GST No.</label><input class="form-control" name="registration_number" value="{{ company.registration_number }}"></div>
+  <div class="col-md-6"><label class="form-label">Email</label><input class="form-control" name="email" value="{{ company.email }}"></div>
+  <div class="col-md-6"><label class="form-label">Phone</label><input class="form-control" name="phone" value="{{ company.phone }}"></div>
+  <div class="col-md-6"><label class="form-label">City</label><input class="form-control" name="city" value="{{ company.city }}"></div>
+  <div class="col-md-6"><label class="form-label">State</label><input class="form-control" name="state" value="{{ company.state }}"></div>
+  <div class="col-12"><label class="form-label">Address</label><input class="form-control" name="address" value="{{ company.address }}"></div>
+  <div class="col-12"><label class="form-label">Company Logo (PNG/JPG)</label><input class="form-control" type="file" name="logo" accept=".jpg,.jpeg,.png"></div>
+</div>
+<button class="btn btn-primary mt-3">Save company settings</button></form></div>{% endblock %}

@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block crumb %}Company Products{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Company Product Registry · {{ company.name }}</h3></div></div>
+<div class="row g-4"><div class="col-lg-8"><div class="card p-3"><div class="table-responsive"><table class="table table-sm align-middle"><thead><tr><th>Product</th><th>Customer</th><th>Serial</th><th>Expires</th><th>Status</th></tr></thead><tbody>
+{% for p in products %}<tr><td><b>{{ p.title }}</b><div class="small text-secondary">{{ p.brand }} · {{ p.model_number }}</div></td><td>{{ p.owner.email }}</td><td>{{ p.serial or '—' }}</td><td>{{ p.expiry_date or '—' }}</td><td><span class="badge bg-{{ p.status|badge }}">{{ p.status }}</span></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">No company products registered.</td></tr>{% endfor %}</tbody></table></div></div></div>
+<div class="col-lg-4"><div class="card p-4"><h6>Register Customer Product</h6><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input class="form-control mb-2" type="email" name="customer_email" placeholder="Customer registered email" required>
+<input class="form-control mb-2" name="product" placeholder="Product name" required>
+<input class="form-control mb-2" name="brand" placeholder="Brand">
+<input class="form-control mb-2" name="model_number" placeholder="Model number">
+<input class="form-control mb-2" name="serial" placeholder="Serial number">
+<input class="form-control mb-2" name="invoice_number" placeholder="Invoice number">
+<select class="form-select mb-2" name="category">{% for c in cats %}<option>{{ c }}</option>{% endfor %}</select>
+<select class="form-select mb-2" name="store_id"><option value="">Select store</option>{% for s in stores %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+<select class="form-select mb-2" name="warranty_policy_id"><option value="">Select policy</option>{% for pol in policies %}<option value="{{ pol.id }}">{{ pol.name }}</option>{% endfor %}</select>
+<div class="row g-2 mb-3"><div class="col"><input class="form-control" type="date" name="purchase_date"></div><div class="col"><input class="form-control" type="number" name="warranty_months" value="12"></div></div>
+<button class="btn btn-primary w-100">Register product</button></form></div></div></div>{% endblock %}

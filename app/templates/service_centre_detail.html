@@ -1,0 +1,24 @@
+{% extends "base.html" %}{% block crumb %}{{ sc.name }}{% endblock %}{% block body %}
+<div class="page-head"><div><h3>{{ sc.name }}</h3><p>{{ sc.address }}, {{ sc.city }} {{ sc.pin_code }} · {{ sc.operating_hours }}</p></div>
+<a class="btn btn-outline-secondary" href="{{ url_for('service_centre.index') }}">All centres</a></div>
+<div class="row g-4"><div class="col-lg-7"><div class="card p-3 mb-3"><h6>Technicians ({{ sc.technicians|length }})</h6>
+<table class="table table-sm align-middle"><thead><tr><th>Name</th><th>Specialization</th><th>Brands</th><th>Available</th></tr></thead><tbody>
+{% for t in sc.technicians %}<tr><td><b>{{ t.user.name }}</b><div class="small text-secondary">{{ t.user.email }}</div></td><td>{{ t.specialization }}</td><td>{{ t.supported_brands or 'All' }}</td><td>{{ 'Yes' if t.available else 'Busy' }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No technicians assigned yet.</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="card p-3"><h6>Appointments</h6><table class="table table-sm align-middle"><thead><tr><th>Ref</th><th>Date</th><th>Slot</th><th>Item</th><th>Status</th></tr></thead><tbody>
+{% for a in appts %}<tr><td>{{ a.appointment_ref }}</td><td>{{ a.appointment_date }}</td><td>{{ a.slot_start }}-{{ a.slot_end }}</td><td>{{ a.item.title }}</td><td><span class="badge bg-{{ a.status|badge }}">{{ a.status }}</span></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">No appointments.</td></tr>{% endfor %}</tbody></table></div></div>
+
+{% if can_manage_techs %}
+<div class="col-lg-5"><div class="card p-4"><h6>Add Technician to Centre</h6>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input class="form-control mb-2" name="name" placeholder="Technician name">
+<input class="form-control mb-2" type="email" name="email" placeholder="Technician email" required>
+<input class="form-control mb-2" name="employee_code" placeholder="Employee code (optional)">
+<input class="form-control mb-2" name="specialization" placeholder="Specialization" value="Hardware & Appliances">
+<input class="form-control mb-2" name="supported_brands" placeholder="Supported brands (comma separated)">
+<input class="form-control mb-2" name="skills" placeholder="Skills (comma separated)">
+<input class="form-control mb-3" type="password" name="password" placeholder="Initial password (new user)">
+<button class="btn btn-primary w-100">Add technician</button></form></div></div>
+{% endif %}</div>{% endblock %}

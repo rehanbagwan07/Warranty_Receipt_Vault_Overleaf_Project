@@ -1,0 +1,5 @@
+-r requirements.txt
+gunicorn>=22
+psycopg2-binary>=2.9
+celery>=5.4
+redis>=5.0

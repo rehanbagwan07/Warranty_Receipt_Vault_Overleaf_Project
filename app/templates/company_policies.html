@@ -1,0 +1,14 @@
+{% extends "base.html" %}{% block crumb %}Warranty Policies{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Warranty Policies · {{ company.name }}</h3></div></div>
+<div class="row g-4"><div class="col-lg-8"><div class="card p-3"><table class="table table-sm align-middle"><thead><tr><th>Policy</th><th>Type</th><th>Duration</th><th>Transferable</th></tr></thead><tbody>
+{% for p in policies %}<tr><td><b>{{ p.name }}</b><div class="small text-secondary">{{ p.exclusions }}</div></td><td>{{ p.coverage_type }}</td><td>{{ p.duration_months }} months</td><td>{{ 'Yes (max ' ~ p.max_transfers ~ ')' if p.is_transferable else 'No' }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No policies configured.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="col-lg-4"><div class="card p-4"><h6>New Policy</h6><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input class="form-control mb-2" name="name" placeholder="Policy name" required>
+<select class="form-select mb-2" name="category">{% for c in cats %}<option>{{ c }}</option>{% endfor %}</select>
+<select class="form-select mb-2" name="coverage_type"><option value="manufacturer">Manufacturer</option><option value="extended">Extended</option><option value="component">Component</option><option value="amc">AMC</option></select>
+<input class="form-control mb-2" type="number" min="1" name="duration_months" value="24" placeholder="Duration months">
+<select class="form-select mb-2" name="is_transferable"><option value="1">Transferable</option><option value="0">Non-transferable</option></select>
+<input class="form-control mb-2" type="number" min="0" name="max_transfers" value="2" placeholder="Max transfers">
+<textarea class="form-control mb-3" name="exclusions" rows="2" placeholder="Coverage exclusions"></textarea>
+<button class="btn btn-primary w-100">Save policy</button></form></div></div></div>{% endblock %}

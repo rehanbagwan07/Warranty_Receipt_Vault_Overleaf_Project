@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block pub_body %}
+<section class="hero"><div class="container"><div class="row align-items-center g-5"><div class="col-lg-6">
+<span class="badge rounded-pill text-bg-light border mb-3"><i class="bi bi-stars text-warning"></i> Enterprise 2.0 · Multi-Tenant &amp; AI-Assisted</span>
+<h1>Complete <span class="grad">Warranty, Claims</span> &amp; Product Lifecycle Platform.</h1>
+<p class="lead text-secondary my-4">From OCR receipt digitization and multi-coverage warranties to RBAC-governed claims approval, authorized service centres, ownership transfers and OpenCV damage inspection.</p>
+<a class="btn btn-primary btn-lg px-4 me-2" href="{{ url_for('auth.register') }}">Create account</a><a class="btn btn-outline-secondary btn-lg" href="{{ url_for('auth.login') }}">Login</a></div>
+<div class="col-lg-6"><div class="card p-4" style="transform:rotate(1deg)"><div class="d-flex justify-content-between mb-3"><b>Enterprise Lifecycle</b><span class="badge text-bg-primary rounded-pill">6 Roles · Multi-Tenant</span></div>
+{% for n,s,c,p in [('Samsung Refrigerator · Compressor 10Y','Active','success',22),('iPhone 15 · Claim CLM-1002','SERVICE_ASSIGNED','info',75),('MacBook Air · Ownership Transfer','Verified','warning',90)] %}
+<div class="d-flex align-items-center gap-3 mb-3"><div class="avatar-sm"><i class="bi bi-shield-check"></i></div><div class="flex-grow-1"><div class="d-flex justify-content-between"><b>{{ n }}</b><span class="badge rounded-pill bg-{{ c }}">{{ s }}</span></div>
+<div class="progress mt-1" style="height:5px"><div class="progress-bar bg-{{ c }}" style="width:{{ p }}%"></div></div></div></div>{% endfor %}</div></div></div></div></section>
+<section class="container py-5"><div class="text-center mb-5"><h2>Enterprise capabilities across the entire product lifecycle</h2><p class="text-secondary">Built for customers, retailers, distributors, support teams and authorized service centres.</p></div>
+<div class="row g-4">{% for i,c,t,d in [
+  ('buildings','i','Multi-tenant workspaces','Isolated company workspaces with custom branding, stores, employees, policies and analytics.'),
+  ('cpu','g','OCR + Multi-coverage','Automatic bill parsing with independent manufacturer, component, extended and AMC warranty tracking.'),
+  ('clipboard2-check','y','12-stage claim workflow','Document review, technical review, manager approval, mandatory rejection reasons and immutable audit trail.'),
+  ('wrench-adjustable-circle','c','Service centre &amp; booking','Authorized centres, technician assignment, transaction-safe appointment slots and full repair history.'),
+  ('arrow-left-right','i','Verified ownership transfer','Single-use OTP/token transfer preserving original invoice, warranty dates and service history.'),
+  ('eye','g','AI-assisted damage check','OpenCV quality validation and assistive damage classification with mandatory human reviewer authority.')
+] %}
+<div class="col-md-6 col-lg-4"><div class="card feat"><div class="ic ic-{{ c }}"><i class="bi bi-{{ i }}"></i></div><h5>{{ t|safe }}</h5><p class="text-secondary mb-0">{{ d|safe }}</p></div></div>{% endfor %}</div></section>
+<footer class="pub"><div class="container d-flex justify-content-between flex-wrap"><span>© Warranty &amp; Receipt Vault Enterprise 2.0</span><span>Multi-Tenant · RBAC · REST API v1</span></div></footer>{% endblock %}

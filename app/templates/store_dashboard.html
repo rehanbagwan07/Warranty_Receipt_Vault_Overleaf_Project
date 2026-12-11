@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block crumb %}Store Manager Dashboard{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Store Operations · {{ assigned_store.name if assigned_store else company.name }}</h3><p>Store-level product registrations, customers and warranty claims.</p></div>
+<a class="btn btn-primary" href="{{ url_for('company.products') }}">Register store product</a></div>
+<div class="row g-3 mb-4">
+{% for l,v,ic,cl in [('Products',stats['products'],'box-seam','i'),('Active Warranties',stats['active_warranties'],'shield-check','g'),('Open Claims',stats['open_claims'],'clipboard2-pulse','y'),('Customers',stats['customers'],'people','c')] %}
+<div class="col-6 col-md-3"><div class="card kpi"><div class="ic ic-{{ cl }}"><i class="bi bi-{{ ic }}"></i></div><div><small>{{ l }}</small><h2>{{ v }}</h2></div></div></div>{% endfor %}</div>
+<div class="row g-3">
+<div class="col-lg-6"><div class="card p-3"><h6>Store Products</h6><table class="table table-sm"><thead><tr><th>Product</th><th>Customer</th><th>Status</th></tr></thead><tbody>
+{% for p in products %}<tr><td>{{ p.title }}</td><td>{{ p.owner.email }}</td><td><span class="badge bg-{{ p.status|badge }}">{{ p.status }}</span></td></tr>{% else %}<tr><td colspan="3" class="text-muted">No products.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="col-lg-6"><div class="card p-3"><h6>Store Claims</h6><table class="table table-sm"><thead><tr><th>Ref</th><th>Product</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in claims %}<tr><td>{{ c.ref }}</td><td>{{ c.item.title }}</td><td><span class="badge bg-{{ c.status|badge }}">{{ c.status }}</span></td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('claims.detail', cid=c.id) }}">Open</a></td></tr>{% else %}<tr><td colspan="4" class="text-muted">No claims.</td></tr>{% endfor %}</tbody></table></div></div>
+</div>{% endblock %}

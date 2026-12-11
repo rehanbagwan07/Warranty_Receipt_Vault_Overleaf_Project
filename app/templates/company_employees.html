@@ -1,0 +1,16 @@
+{% extends "base.html" %}{% block crumb %}Employees &amp; RBAC{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Company Employees &amp; Roles · {{ company.name }}</h3><p>Invite team members and assign tenant-scoped RBAC roles.</p></div></div>
+<div class="row g-4"><div class="col-lg-8"><div class="card p-3"><h6>Team Members</h6><table class="table table-sm align-middle"><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Store</th><th>Status</th><th></th></tr></thead><tbody>
+{% for m in members %}<tr><td>{{ m.user.name }}</td><td>{{ m.user.email }}</td><td><span class="badge bg-primary">{{ m.role_name }}</span></td><td>{{ m.store.name if m.store else 'All' }}</td>
+<td>{{ 'Active' if m.active else 'Disabled' }}</td>
+<td><form method="post" action="{{ url_for('company.toggle_employee', mid=m.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-warning">{{ 'Disable' if m.active else 'Enable' }}</button></form></td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">No members yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="col-lg-4"><div class="card p-4"><h6>Invite / Assign Employee</h6>
+<form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input class="form-control mb-2" name="name" placeholder="Full name">
+<input class="form-control mb-2" type="email" name="email" placeholder="Email address" required>
+<select class="form-select mb-2" name="role_name">{% for r in assignable_roles %}<option value="{{ r }}">{{ r }}</option>{% endfor %}</select>
+<select class="form-select mb-2" name="store_id"><option value="">All stores</option>{% for s in stores %}<option value="{{ s.id }}">{{ s.name }}</option>{% endfor %}</select>
+<input class="form-control mb-2" name="title" placeholder="Job title (optional)">
+<input class="form-control mb-3" type="password" name="password" placeholder="Initial password (new user)">
+<button class="btn btn-primary w-100">Invite / Update Role</button></form></div></div></div>{% endblock %}

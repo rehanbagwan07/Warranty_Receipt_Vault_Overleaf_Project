@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block crumb %}Claims Workflow{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Warranty Claims</h3><p>Track and process claims across the 12-stage lifecycle.</p></div>
+<a class="btn btn-primary" href="{{ url_for('claims.new') }}"><i class="bi bi-plus-circle"></i> New Claim</a></div>
+<div class="card p-3 mb-3">
+  <form class="d-flex gap-2 flex-wrap align-items-center">
+    <select class="form-select form-select-sm w-auto" name="status" onchange="this.form.submit()"><option value="">All statuses</option>{% for s in statuses %}<option {{ 'selected' if s==status_filter }}>{{ s }}</option>{% endfor %}</select>
+    {% if status_filter %}<a class="btn btn-sm btn-outline-secondary" href="{{ url_for('claims.index') }}">Clear</a>{% endif %}
+  </form>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Claim #</th><th>Product</th><th>Issue</th><th>Category</th><th>Priority</th><th>Status</th><th>Date</th><th></th></tr></thead><tbody>
+{% for c in claims %}<tr>
+  <td><b>{{ c.ref }}</b>{% if c.escalated %} <span class="badge bg-danger">Escalated</span>{% endif %}</td>
+  <td>{{ c.item.title }}</td>
+  <td>{{ c.issue[:50] }}</td>
+  <td>{{ c.issue_category }}</td>
+  <td>{{ c.priority }}</td>
+  <td><span class="badge bg-{{ c.status|badge }}">{{ c.status }}</span></td>
+  <td>{{ c.claim_date }}</td>
+  <td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('claims.detail', cid=c.id) }}">Open</a></td>
+</tr>{% else %}<tr><td colspan="8" class="text-center py-4 text-muted">No claims found.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

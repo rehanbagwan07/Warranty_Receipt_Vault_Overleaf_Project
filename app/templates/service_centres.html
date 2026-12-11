@@ -1,0 +1,21 @@
+{% extends "base.html" %}{% block crumb %}Service Centres{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Service Centre Management · {{ company.name }}</h3><p>Authorized service centres, technicians, SLA metrics and appointments.</p></div>
+<a class="btn btn-primary" href="{{ url_for('service_centre.create') }}"><i class="bi bi-plus-circle"></i> Register Service Centre</a></div>
+<div class="row g-3 mb-4">
+{% for l,v,ic,cl in [('Total Requests',stats['total_requests'],'calendar-check','i'),('Pending Assignment',stats['pending_assignments'],'hourglass-split','y'),('Active Repairs',stats['active_repairs'],'tools','c'),('Completed Repairs',stats['completed_repairs'],'check2-circle','g'),('Overdue',stats['overdue_repairs'],'exclamation-octagon','r'),('Avg Resolution (hrs)',stats['avg_resolution_hours'],'clock','i')] %}
+<div class="col-6 col-lg-2"><div class="card kpi"><div class="ic ic-{{ cl }}"><i class="bi bi-{{ ic }}"></i></div><div><small>{{ l }}</small><h2>{{ v }}</h2></div></div></div>{% endfor %}</div>
+
+<div class="row g-4"><div class="col-lg-8"><div class="card p-3 mb-3"><h6>Authorized Service Centres</h6>
+<table class="table table-hover table-sm align-middle"><thead><tr><th>Name</th><th>City</th><th>Contact</th><th>Technicians</th><th>Status</th><th></th></tr></thead><tbody>
+{% for sc in centres %}<tr><td><b>{{ sc.name }}</b><div class="small text-secondary">{{ sc.supported_categories }}</div></td><td>{{ sc.city }}</td><td>{{ sc.contact_person }} · {{ sc.phone }}</td><td>{{ sc.technicians|length }}</td><td><span class="badge bg-{{ sc.status|badge }}">{{ sc.status }}</span></td>
+<td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('service_centre.detail', sc_id=sc.id) }}">Manage</a></td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">No service centres registered.</td></tr>{% endfor %}</tbody></table></div>
+
+<div class="card p-3"><h6>Recent Service Appointments</h6>
+<table class="table table-sm align-middle"><thead><tr><th>Ref</th><th>Product</th><th>Centre</th><th>Date &amp; Slot</th><th>Status</th></tr></thead><tbody>
+{% for a in appts %}<tr><td><b>{{ a.appointment_ref }}</b></td><td>{{ a.item.title }}</td><td>{{ a.service_centre.name }}</td><td>{{ a.appointment_date }} {{ a.slot_start }}</td><td><span class="badge bg-{{ a.status|badge }}">{{ a.status }}</span></td></tr>
+{% else %}<tr><td colspan="5" class="text-muted">No appointments yet.</td></tr>{% endfor %}</tbody></table></div></div>
+
+<div class="col-lg-4"><div class="card p-3"><h6>Technician Performance</h6>
+{% for ts in tech_stats %}<div class="py-2 border-top d-flex justify-content-between small"><div><b>{{ ts.tech.user.name }}</b><div class="text-secondary">{{ ts.tech.service_centre.name }}</div></div><div><span class="badge bg-warning text-dark">{{ ts.active }} active</span> <span class="badge bg-success">{{ ts.completed }} done</span></div></div>
+{% else %}<p class="text-secondary small mb-0">No technicians registered.</p>{% endfor %}</div></div></div>{% endblock %}

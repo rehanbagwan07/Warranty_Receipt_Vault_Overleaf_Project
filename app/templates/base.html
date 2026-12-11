@@ -1,0 +1,157 @@
+{% macro flashes() %}{% for c,m in get_flashed_messages(with_categories=true) %}
+<div class="alert alert-{{ c }} alert-dismissible fade show shadow-sm" style="border-radius:12px">{{ m }}<button class="btn-close" data-bs-dismiss="alert"></button></div>{% endfor %}{% endmacro %}
+<!doctype html><html lang="en" data-bs-theme="light"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="csrf" content="{{ csrf_token() }}"><title>{% block title %}WRV Enterprise · Warranty, Claims &amp; Lifecycle Platform{% endblock %}</title>
+<script>document.documentElement.setAttribute('data-bs-theme',localStorage.getItem('theme')||'light')</script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+<link href="{{ url_for('static', filename='style.css') }}" rel="stylesheet">
+{% if nav_active_company and nav_active_company.brand_color %}<style>:root{--brand:{{ nav_active_company.brand_color }};}</style>{% endif %}
+</head><body>
+{% set ep = request.endpoint %}
+{% if current_user.is_authenticated %}
+{% set role = nav_effective_role or 'CUSTOMER' %}
+<aside class="sidebar">
+  <a class="brand" href="/"><i class="bi bi-shield-check"></i> WRV Enterprise</a>
+
+  {% if not current_user.is_super_admin %}
+  <div class="workspace-box">
+    <div class="d-flex justify-content-between align-items-center mb-1">
+      <span class="text-secondary" style="font-size:.7rem;text-transform:uppercase">Workspace</span>
+      <span class="badge bg-primary bg-opacity-75" style="font-size:.65rem">{{ role.replace('_', ' ') }}</span>
+    </div>
+    <div class="fw-semibold text-truncate">{{ nav_active_company.name if nav_active_company else 'Personal Product Vault' }}</div>
+    <a class="small text-info text-decoration-none" href="{{ url_for('company.onboarding') }}"><i class="bi bi-arrow-left-right"></i> Switch / Create company</a>
+  </div>
+  {% endif %}
+
+  {% if current_user.is_super_admin %}
+    <div class="lbl">PLATFORM ADMIN</div>
+    <a class="nav-l {{ 'on' if ep=='admin.panel' }}" href="{{ url_for('admin.panel') }}"><i class="bi bi-speedometer2"></i> Platform console</a>
+    <a class="nav-l {{ 'on' if ep=='claims.index' }}" href="{{ url_for('claims.index') }}"><i class="bi bi-clipboard2-check"></i> All claims</a>
+    <a class="nav-l {{ 'on' if ep=='company.onboarding' }}" href="{{ url_for('company.onboarding') }}"><i class="bi bi-buildings"></i> Companies</a>
+  {% else %}
+    {% if role in ('COMPANY_ADMIN', 'STORE_MANAGER', 'CUSTOMER_SUPPORT_AGENT') and nav_active_company %}
+      <div class="lbl">COMPANY WORKSPACE</div>
+      {% if role in ('COMPANY_ADMIN', 'STORE_MANAGER', 'CUSTOMER_SUPPORT_AGENT') %}
+      <a class="nav-l {{ 'on' if ep=='company.dashboard' }}" href="{{ url_for('company.dashboard') }}"><i class="bi bi-building"></i> Company dashboard</a>
+      {% endif %}
+      {% if role in ('COMPANY_ADMIN', 'STORE_MANAGER') %}
+      <a class="nav-l {{ 'on' if ep=='company.store_dashboard' }}" href="{{ url_for('company.store_dashboard') }}"><i class="bi bi-shop"></i> Store operations</a>
+      {% endif %}
+      {% if role in ('COMPANY_ADMIN', 'CUSTOMER_SUPPORT_AGENT') %}
+      <a class="nav-l {{ 'on' if ep=='company.support_dashboard' }}" href="{{ url_for('company.support_dashboard') }}"><i class="bi bi-headset"></i> Support queue</a>
+      {% endif %}
+      <a class="nav-l {{ 'on' if ep=='company.products' }}" href="{{ url_for('company.products') }}"><i class="bi bi-box-seam"></i> Company products</a>
+      <a class="nav-l {{ 'on' if ep=='company.customers' }}" href="{{ url_for('company.customers') }}"><i class="bi bi-people"></i> Customers</a>
+      <a class="nav-l {{ 'on' if ep=='claims.index' }}" href="{{ url_for('claims.index') }}"><i class="bi bi-clipboard2-check"></i> Claims workflow</a>
+      <a class="nav-l {{ 'on' if ep and ep.startswith('service_centre.') }}" href="{{ url_for('service_centre.index') }}"><i class="bi bi-wrench-adjustable-circle"></i> Service centres</a>
+      {% if role == 'COMPANY_ADMIN' %}
+      <a class="nav-l {{ 'on' if ep=='company.employees' }}" href="{{ url_for('company.employees') }}"><i class="bi bi-person-badge"></i> Employees &amp; RBAC</a>
+      <a class="nav-l {{ 'on' if ep=='company.stores' }}" href="{{ url_for('company.stores') }}"><i class="bi bi-geo-alt"></i> Stores</a>
+      <a class="nav-l {{ 'on' if ep=='company.policies' }}" href="{{ url_for('company.policies') }}"><i class="bi bi-file-earmark-check"></i> Warranty policies</a>
+      <a class="nav-l {{ 'on' if ep=='company.settings' }}" href="{{ url_for('company.settings') }}"><i class="bi bi-sliders"></i> Company settings</a>
+      {% endif %}
+    {% elif role == 'SERVICE_TECHNICIAN' %}
+      <div class="lbl">TECHNICIAN DESK</div>
+      <a class="nav-l {{ 'on' if ep=='service_centre.technician_jobs' }}" href="{{ url_for('service_centre.technician_jobs') }}"><i class="bi bi-tools"></i> Assigned jobs</a>
+      <a class="nav-l {{ 'on' if ep=='claims.index' }}" href="{{ url_for('claims.index') }}"><i class="bi bi-clipboard2-check"></i> Assigned claims</a>
+    {% endif %}
+
+    <div class="lbl">PERSONAL VAULT</div>
+    <a class="nav-l {{ 'on' if ep=='vault.dashboard' }}" href="{{ url_for('vault.dashboard') }}"><i class="bi bi-grid-1x2"></i> My products</a>
+    <a class="nav-l {{ 'on' if ep=='vault.upload' }}" href="{{ url_for('vault.upload') }}"><i class="bi bi-cloud-arrow-up"></i> Upload bills <span class="tag">OCR</span></a>
+    <a class="nav-l {{ 'on' if ep=='vault.new' }}" href="{{ url_for('vault.new') }}"><i class="bi bi-plus-circle"></i> Add manually</a>
+    <a class="nav-l {{ 'on' if ep=='claims.new' }}" href="{{ url_for('claims.new') }}"><i class="bi bi-shield-exclamation"></i> Submit claim</a>
+    {% if role == 'CUSTOMER' %}
+    <a class="nav-l {{ 'on' if ep=='claims.index' }}" href="{{ url_for('claims.index') }}"><i class="bi bi-clipboard2-check"></i> My claims</a>
+    {% endif %}
+    <a class="nav-l {{ 'on' if ep in ('service_centre.appointments','service_centre.book') }}" href="{{ url_for('service_centre.appointments') }}"><i class="bi bi-calendar-check"></i> Appointments</a>
+    <a class="nav-l {{ 'on' if ep and ep.startswith('ownership.') }}" href="{{ url_for('ownership.index') }}"><i class="bi bi-arrow-left-right"></i> Ownership transfer</a>
+
+    <div class="lbl">INSIGHTS</div>
+    <a class="nav-l {{ 'on' if ep=='vault.reports' }}" href="{{ url_for('vault.reports') }}"><i class="bi bi-bar-chart-line"></i> Reports</a>
+    <a class="nav-l" href="{{ url_for('vault.export') }}"><i class="bi bi-file-earmark-spreadsheet"></i> Export CSV</a>
+  {% endif %}
+
+  <div class="lbl">ACCOUNT</div>
+  <a class="nav-l {{ 'on' if ep=='vault.notifications' }}" href="{{ url_for('vault.notifications') }}"><i class="bi bi-bell"></i> Notifications {% if nav_unread_count %}<span class="badge bg-danger ms-auto">{{ nav_unread_count }}</span>{% endif %}</a>
+  <a class="nav-l {{ 'on' if ep=='vault.profile' }}" href="{{ url_for('vault.profile') }}"><i class="bi bi-gear"></i> Settings &amp; alerts</a>
+  <a class="nav-l" href="/api/docs" target="_blank"><i class="bi bi-code-slash"></i> API documentation</a>
+
+  <div class="me mt-auto">
+    <div class="d-flex align-items-center gap-2 mb-3">
+      <div class="avatar">{{ current_user.name[:1]|upper }}</div>
+      <div class="overflow-hidden">
+        <div class="text-white fw-semibold text-truncate">{{ current_user.name }}</div>
+        <div class="small text-truncate">{{ 'Super Admin' if current_user.is_super_admin else current_user.email }}</div>
+      </div>
+    </div>
+    <form method="post" action="{{ url_for('auth.logout') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <button class="btn btn-sm btn-outline-light w-100"><i class="bi bi-box-arrow-right"></i> Sign out</button>
+    </form>
+  </div>
+</aside>
+
+<div class="content">
+  <div class="shell-top">
+    <div class="crumb">WRV Enterprise / <b>{% block crumb %}Workspace{% endblock %}</b></div>
+    {% if not current_user.is_super_admin %}
+    <form class="gsearch" action="{{ url_for('vault.dashboard') }}">
+      <i class="bi bi-search"></i>
+      <input id="gs" class="form-control" name="q" placeholder="Search bills, brands, serial numbers…">
+      <kbd class="text-secondary">/</kbd>
+    </form>
+    {% endif %}
+    <div class="ms-auto d-flex align-items-center gap-2">
+      {% set total_bell = (nav_alert_count or 0) + (nav_unread_count or 0) %}
+      <div class="dropdown">
+        <button class="icon-btn" data-bs-toggle="dropdown" title="Notifications">
+          <i class="bi bi-bell"></i>{% if total_bell %}<span class="dot">{{ total_bell }}</span>{% endif %}
+        </button>
+        <div class="dropdown-menu dropdown-menu-end p-0 notif">
+          <div class="px-3 py-2 fw-bold d-flex justify-content-between align-items-center">
+            <span>Warranty alerts &amp; notifications</span>
+            <a class="small fw-normal" href="{{ url_for('vault.notifications') }}">View all</a>
+          </div>
+          {% for a in nav_alerts or [] %}
+          <a class="it" href="{{ url_for('vault.detail', iid=a.id) }}">
+            <i class="bi bi-hourglass-split text-warning"></i>
+            <div><div class="fw-semibold">{{ a.title }}</div><div class="small text-secondary">Expires in {{ a.days_left }} days · {{ a.expiry_date }}</div></div>
+          </a>
+          {% endfor %}
+          {% for n in nav_notifications or [] %}
+          <a class="it {{ '' if n.is_read else 'bg-primary bg-opacity-10' }}" href="{{ n.link_url or url_for('vault.notifications') }}">
+            <i class="bi bi-info-circle text-primary"></i>
+            <div><div class="fw-semibold small">{{ n.title }}</div><div class="small text-secondary">{{ n.message[:80] }}</div></div>
+          </a>
+          {% endfor %}
+          {% if not nav_alerts and not nav_notifications %}
+          <div class="it text-secondary"><i class="bi bi-check2-circle text-success"></i> You're all caught up.</div>
+          {% endif %}
+        </div>
+      </div>
+      <button class="icon-btn" onclick="toggleTheme()" title="Dark mode"><i class="bi bi-moon-stars"></i></button>
+      <div class="avatar">{{ current_user.name[:1]|upper }}</div>
+    </div>
+  </div>
+  {{ flashes() }}{% block body %}{% endblock %}
+</div>
+{% else %}
+<div class="container pub-nav d-flex justify-content-between align-items-center">
+  <a class="brand" href="/"><span class="grad"><i class="bi bi-shield-check"></i></span> WRV Enterprise</a>
+  <div class="d-flex gap-2 align-items-center">
+    <button class="icon-btn" onclick="toggleTheme()"><i class="bi bi-moon-stars"></i></button>
+    <a class="btn btn-outline-secondary" href="{{ url_for('auth.login') }}">Login</a>
+    <a class="btn btn-primary" href="{{ url_for('auth.register') }}">Get started</a>
+  </div>
+</div>
+<div class="container">{{ flashes() }}</div>
+{% block public %}{% block pub_body %}{% endblock %}{% endblock %}
+{% endif %}
+<script>document.addEventListener('keydown',function(e){var g=document.getElementById('gs');if(g&&e.key==='/'&&!/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName)){e.preventDefault();g.focus()}});function toggleTheme(){var t=document.documentElement.getAttribute('data-bs-theme')==='dark'?'light':'dark';document.documentElement.setAttribute('data-bs-theme',t);localStorage.setItem('theme',t)}</script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+{% block scripts %}{% endblock %}
+</body></html>

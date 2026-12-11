@@ -1,0 +1,110 @@
+{% extends "base.html" %}{% block crumb %}Claim {{ claim.ref }}{% endblock %}{% block body %}
+<div class="page-head">
+  <div><h3>{{ claim.ref }} · {{ claim.item.title }}</h3><p>{{ claim.issue_category }} · Priority: <b>{{ claim.priority }}</b> · Submitted {{ claim.claim_date }}</p></div>
+  <span class="badge bg-{{ claim.status|badge }} fs-6">{{ claim.status }}</span>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="card p-4 mb-3">
+      <h5>Claim Details &amp; Automated Verification</h5>
+      <p class="mb-2">{{ claim.issue }}</p>
+      <div class="alert alert-{{ 'success' if claim.warranty_valid_at_submission else 'warning' }} small mb-2">
+        <b>Pre-submission Checks:</b> {{ claim.verification_notes or 'Recorded.' }}
+      </div>
+      {% if claim.rejection_reason %}<div class="alert alert-danger small"><b>Rejection Reason:</b> {{ claim.rejection_reason }}</div>{% endif %}
+      {% if claim.approval_remarks %}<div class="alert alert-success small"><b>Approval Remarks:</b> {{ claim.approval_remarks }}</div>{% endif %}
+      {% if claim.service_centre %}<div class="small text-secondary"><b>Assigned Service Centre:</b> {{ claim.service_centre.name }}</div>{% endif %}
+    </div>
+
+    <!-- AI Damage Assessment Card -->
+    <div class="card p-4 mb-3">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h5 class="mb-0"><i class="bi bi-eye"></i> AI-Assisted Damage Assessment</h5>
+        <span class="badge bg-info text-dark">Assistive Only · Human Review Required</span>
+      </div>
+      {% for a in claim.damage_assessments %}
+      <div class="border rounded p-3 mb-3">
+        <div class="d-flex justify-content-between">
+          <b>{{ a.predicted_category }}</b>
+          <span class="badge bg-{{ 'success' if a.status=='reviewed' else 'warning' if a.status=='failed' else 'primary' }}">{{ a.status }}</span>
+        </div>
+        <div class="small text-secondary mt-1">
+          Model: <code>{{ a.model_name }} ({{ a.model_version }})</code> · Mode: <code>{{ a.execution_mode }}</code>
+          · Confidence: <b>{{ (a.confidence_score * 100)|round(1) }}%</b> · Uncertainty: <b>{{ (a.uncertainty_score * 100)|round(1) }}%</b>
+          · Quality: <b>{{ (a.image_quality_score * 100)|round(0) }}%</b> ({{ 'Pass' if a.quality_passed else 'Low' }})
+        </div>
+        <p class="small mt-2 mb-2">{{ a.summary }}</p>
+        {% if a.reviewer_id %}<div class="alert alert-success py-2 px-3 small mb-0"><b>Human Reviewer Decision:</b> {{ a.reviewer_category }} — {{ a.reviewer_notes }}</div>{% endif %}
+        {% if eff_role != 'CUSTOMER' %}
+        <form method="post" action="{{ url_for('claims.review_assessment', aid=a.id) }}" class="row g-2 mt-2 border-top pt-2">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+          <div class="col-md-5"><select class="form-select form-select-sm" name="reviewer_category">{% for dc in damage_categories %}<option {{ 'selected' if dc==a.predicted_category }}>{{ dc }}</option>{% endfor %}</select></div>
+          <div class="col-md-5"><input class="form-control form-control-sm" name="reviewer_notes" placeholder="Reviewer decision notes"></div>
+          <div class="col-md-2"><button class="btn btn-sm btn-success w-100">Confirm</button></div>
+        </form>{% endif %}
+      </div>
+      {% else %}<p class="text-secondary small mb-2">No damage assessments run yet. Upload a damage photo below.</p>{% endfor %}
+
+      <form method="post" action="{{ url_for('claims.upload_document', cid=claim.id) }}" enctype="multipart/form-data" class="row g-2 mt-1">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <div class="col-md-4"><select class="form-select form-select-sm" name="doc_type"><option value="damage_photo">Damage Photo (with AI)</option><option value="invoice">Invoice / Document</option></select></div>
+        <div class="col-md-5"><input class="form-control form-control-sm" type="file" name="file" required></div>
+        <div class="col-md-3"><button class="btn btn-sm btn-outline-primary w-100">Upload</button></div>
+      </form>
+      {% if claim.documents %}<div class="mt-3 d-flex flex-wrap gap-2">{% for d in claim.documents %}<a class="btn btn-sm btn-outline-secondary" target="_blank" href="{{ url_for('claims.view_document', doc_id=d.id) }}"><i class="bi bi-paperclip"></i> {{ d.original_filename or d.doc_type }}</a>{% endfor %}</div>{% endif %}
+    </div>
+
+    <!-- Immutable History -->
+    <div class="card p-4"><h5>Immutable Claim History</h5>
+      <div class="timeline mt-3">
+      {% for h in claim.history %}
+        <div class="timeline-item">
+          <div class="small fw-semibold">{{ h.to_status }} <span class="text-secondary fw-normal">({{ h.action }} · {{ h.created_at.strftime('%Y-%m-%d %H:%M') }})</span></div>
+          {% if h.remarks %}<div class="small text-secondary">{{ h.remarks }}</div>{% endif %}
+        </div>
+      {% endfor %}
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="card p-4 mb-3">
+      <h5>Workflow Actions</h5>
+      {% if allowed_next %}
+      <form method="post" action="{{ url_for('claims.transition', cid=claim.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <label class="form-label small">Next Status</label>
+        <select class="form-select mb-2" name="to_status" id="toStatus">
+          {% for s in allowed_next %}<option value="{{ s }}">{{ s }}</option>{% endfor %}
+        </select>
+        <label class="form-label small">Remarks</label>
+        <textarea class="form-control mb-2" name="remarks" rows="2" placeholder="Review / approval remarks"></textarea>
+        <label class="form-label small">Rejection Reason (required if REJECTED)</label>
+        <input class="form-control mb-2" name="rejection_reason" placeholder="Mandatory if rejecting">
+        {% if centres %}
+        <label class="form-label small">Service Centre (for SERVICE_ASSIGNED)</label>
+        <select class="form-select mb-2" name="service_centre_id"><option value="">Select service centre</option>{% for sc in centres %}<option value="{{ sc.id }}">{{ sc.name }} ({{ sc.city }})</option>{% endfor %}</select>
+        {% endif %}
+        {% if techs %}
+        <label class="form-label small">Technician (optional)</label>
+        <select class="form-select mb-3" name="technician_id"><option value="">Select technician</option>{% for t in techs %}<option value="{{ t.id }}">{{ t.user.name }} · {{ t.service_centre.name }}</option>{% endfor %}</select>
+        {% endif %}
+        <button class="btn btn-primary w-100">Update claim workflow</button>
+      </form>
+      {% else %}<p class="text-secondary small mb-0">No workflow actions available for your role in status <b>{{ claim.status }}</b>.</p>{% endif %}
+    </div>
+
+    {% if claim.status not in ('RESOLVED', 'REJECTED', 'CANCELLED') and not claim.escalated %}
+    <div class="card p-4"><h6>Escalate Claim</h6>
+      <form method="post" action="{{ url_for('claims.escalate', cid=claim.id) }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+        <input class="form-control mb-2" name="reason" placeholder="Reason for escalation" required>
+        <button class="btn btn-outline-danger btn-sm w-100">Escalate to Urgent</button>
+      </form>
+    </div>
+    {% elif claim.escalated %}
+    <div class="alert alert-danger small"><b>Escalated:</b> {{ claim.escalation_reason }}</div>
+    {% endif %}
+  </div>
+</div>{% endblock %}

@@ -1,0 +1,42 @@
+{% extends "base.html" %}{% block crumb %}{{ company.name }} · Dashboard{% endblock %}{% block body %}
+<div class="page-head">
+  <div class="d-flex align-items-center gap-3">
+    {% if company.logo_file %}<img src="{{ url_for('company.logo', cid=company.id) }}" style="height:46px;border-radius:10px" alt="Logo">{% endif %}
+    <div><h3>{{ company.name }}</h3><p>{{ company.business_type }} · {{ company.city or 'Enterprise Tenant' }}</p></div>
+  </div>
+  <div class="d-flex gap-2">
+    <a class="btn btn-outline-secondary" href="{{ url_for('claims.index') }}">Claims queue</a>
+    <a class="btn btn-primary" href="{{ url_for('service_centre.index') }}">Service centres</a>
+  </div>
+</div>
+
+<div class="row g-3 mb-4">
+{% for lbl,val,ic,cl in [
+  ('Total Customers',stats['customers'],'people','i'),
+  ('Registered Products',stats['products'],'box-seam','c'),
+  ('Active Warranties',stats['active_warranties'],'shield-check','g'),
+  ('Pending Review',stats['pending_review'],'hourglass-split','y'),
+  ('Approved Claims',stats['approved_claims'],'check2-circle','g'),
+  ('Service Requests',stats['service_requests'],'calendar-check','i'),
+  ('Avg Resolution (hrs)',stats['avg_resolution_hours'],'clock-history','y'),
+  ('Service Centres',stats['service_centres'],'wrench-adjustable','c')
+] %}
+<div class="col-6 col-lg-3"><div class="card kpi"><div class="ic ic-{{ cl }}"><i class="bi bi-{{ ic }}"></i></div><div><small>{{ lbl }}</small><h2>{{ val }}</h2></div></div></div>{% endfor %}</div>
+
+<div class="row g-3">
+  <div class="col-lg-8"><div class="card p-3"><h6>Recent Company Claims</h6>
+    <div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead><tr><th>Claim #</th><th>Product</th><th>Issue</th><th>Priority</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for c in recent_claims %}<tr><td><b>{{ c.ref }}</b></td><td>{{ c.item.title }}</td><td>{{ c.issue[:45] }}</td><td>{{ c.priority }}</td><td><span class="badge bg-{{ c.status|badge }}">{{ c.status }}</span></td><td><a class="btn btn-sm btn-outline-primary" href="{{ url_for('claims.detail', cid=c.id) }}">Review</a></td></tr>
+    {% else %}<tr><td colspan="6" class="text-muted">No claims recorded for this company yet.</td></tr>{% endfor %}</tbody></table></div>
+  </div></div>
+  <div class="col-lg-4">
+    <div class="card p-3 mb-3"><h6>Technician Workload</h6>
+      {% for t in tech_workload %}<div class="d-flex justify-content-between py-2 border-top small"><div><b>{{ t.name }}</b><div class="text-secondary">{{ t.centre }}</div></div><span class="badge bg-primary">{{ t.open_jobs }} active</span></div>
+      {% else %}<p class="text-secondary small mb-0">No active technicians assigned.</p>{% endfor %}
+    </div>
+    <div class="card p-3"><h6>Claims by Status</h6>{% if claim_by_status %}<canvas id="cc" height="200"></canvas>{% else %}<p class="text-secondary small mb-0">No claims data yet.</p>{% endif %}</div>
+  </div>
+</div>{% endblock %}
+{% block scripts %}{% if claim_by_status %}<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script><script>
+new Chart(cc,{type:'doughnut',data:{labels:{{ claim_by_status.keys()|list|tojson }},datasets:[{data:{{ claim_by_status.values()|list|tojson }},backgroundColor:['#4f46e5','#06b6d4','#16a34a','#f59e0b','#dc2626','#7c3aed'],borderWidth:0}]},options:{cutout:'65%',plugins:{legend:{position:'bottom'}}}});
+</script>{% endif %}{% endblock %}

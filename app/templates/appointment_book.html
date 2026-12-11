@@ -1,0 +1,26 @@
+{% extends "base.html" %}{% block crumb %}Book Appointment{% endblock %}{% block body %}
+<div class="card p-4 mx-auto" style="max-width:720px"><h4>Book Service Appointment</h4>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="mb-3"><label class="form-label">Product *</label><select class="form-select" name="item_id" required>{% for it in items %}<option value="{{ it.id }}" {{ 'selected' if selected_item and it.id==selected_item.id }}>{{ it.title }}</option>{% endfor %}</select></div>
+<div class="mb-3"><label class="form-label">Service Centre *</label><select class="form-select" id="scSelect" name="service_centre_id" required>{% for sc in centres %}<option value="{{ sc.id }}">{{ sc.name }} ({{ sc.city or 'Authorized' }})</option>{% endfor %}</select></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-4"><label class="form-label">Date *</label><input class="form-control" id="apptDate" type="date" name="appointment_date" min="{{ today }}" value="{{ today }}" required></div>
+  <div class="col-md-4"><label class="form-label">Time Slot *</label><select class="form-select" id="slotSelect" name="slot_start">{% for s,e in slots %}<option value="{{ s }}">{{ s }}-{{ e }}</option>{% endfor %}</select></div>
+  <div class="col-md-4"><label class="form-label">Service Type</label><select class="form-select" name="service_type">{% for st in service_types %}<option>{{ st }}</option>{% endfor %}</select></div>
+</div>
+<div class="mb-3"><label class="form-label">Problem Description</label><textarea class="form-control" name="problem_description" rows="2"></textarea></div>
+<div class="mb-3"><label class="form-label">Supporting Photo (optional)</label><input class="form-control" type="file" name="supporting_photo" accept=".jpg,.jpeg,.png"></div>
+<button class="btn btn-primary">Confirm booking</button></form></div>{% endblock %}
+{% block scripts %}<script>
+async function refreshSlots(){
+  const sc=document.getElementById('scSelect').value, dt=document.getElementById('apptDate').value;
+  if(!sc||!dt)return;
+  const r=await fetch(`/service-centres/${sc}/slots?date=${dt}`);
+  const j=await r.json().catch(()=>({}));
+  if(!j.slots)return;
+  const sel=document.getElementById('slotSelect'); sel.innerHTML='';
+  j.slots.forEach(s=>{const o=document.createElement('option');o.value=s.slot_start;o.textContent=`${s.slot_start}-${s.slot_end}`+(s.available?'':' (Booked)');if(!s.available)o.disabled=true;sel.appendChild(o)});
+}
+document.getElementById('scSelect')?.addEventListener('change',refreshSlots);
+document.getElementById('apptDate')?.addEventListener('change',refreshSlots);
+</script>{% endblock %}

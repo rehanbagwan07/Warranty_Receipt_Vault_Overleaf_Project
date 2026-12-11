@@ -1,0 +1,4 @@
+[flake8]
+max-line-length = 160
+ignore = E401,E501,E701,E702,E704,E731,E741,W503,E203
+exclude = migrations,venv,.git,__pycache__

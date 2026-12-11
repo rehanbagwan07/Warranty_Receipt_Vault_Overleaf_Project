@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block crumb %}Notifications{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Notification Center</h3><p>Claims, appointments, ownership transfers and warranty alerts.</p></div>
+<form method="post" action="{{ url_for('vault.read_all_notifications') }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-outline-primary btn-sm">Mark all read</button></form></div>
+<div class="card"><div class="list-group list-group-flush">
+{% for n in notifications %}
+<div class="list-group-item d-flex justify-content-between align-items-start {{ '' if n.is_read else 'bg-primary bg-opacity-10' }}">
+  <div><div class="fw-semibold">{{ n.title }} <span class="badge bg-secondary ms-1">{{ n.channel }}</span> <span class="badge bg-{{ 'success' if n.delivery_status=='delivered' else 'warning' }}">{{ n.delivery_status }}</span></div>
+  <div class="small text-secondary">{{ n.message }}</div>
+  <div class="small text-muted mt-1">{{ n.created_at.strftime('%Y-%m-%d %H:%M') }}{% if n.link_url %} · <a href="{{ n.link_url }}">Open</a>{% endif %}</div></div>
+  {% if not n.is_read %}<form method="post" action="{{ url_for('vault.read_notification', nid=n.id) }}"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-secondary">Mark read</button></form>{% endif %}
+</div>
+{% else %}<div class="p-4 text-center text-muted">No notifications yet.</div>{% endfor %}
+</div></div>{% endblock %}

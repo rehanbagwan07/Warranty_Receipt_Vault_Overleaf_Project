@@ -1,0 +1,18 @@
+{% extends "base.html" %}{% block crumb %}Ownership Transfers{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Product Ownership Transfers</h3><p>Secure, OTP-verified ownership transfers preserving original invoice and warranty history.</p></div></div>
+<div class="row g-4">
+  <div class="col-lg-6"><div class="card p-3 mb-3"><h6>Incoming Transfers (To Me)</h6>
+  {% for t in incoming %}<div class="border rounded p-3 mb-2">
+    <div class="d-flex justify-content-between"><b>{{ t.transfer_ref }} · {{ t.item.title }}</b><span class="badge bg-{{ t.status|badge }}">{{ t.status }}</span></div>
+    <div class="small text-secondary">From: {{ t.from_user.email }} · Expires: {{ t.expires_at.strftime('%Y-%m-%d %H:%M') }}</div>
+    {% if t.notes %}<div class="small mt-1">{{ t.notes }}</div>{% endif %}
+    {% if t.status in ('pending', 'verified') %}<a class="btn btn-sm btn-primary mt-2" href="{{ url_for('ownership.respond', tid=t.id) }}">Verify &amp; Respond</a>{% endif %}
+  </div>{% else %}<p class="text-secondary small mb-0">No incoming transfers.</p>{% endfor %}</div></div>
+
+  <div class="col-lg-6"><div class="card p-3 mb-3"><h6>Outgoing Transfers (From Me)</h6>
+  {% for t in outgoing %}<div class="border rounded p-3 mb-2">
+    <div class="d-flex justify-content-between"><b>{{ t.transfer_ref }} · {{ t.item.title }}</b><span class="badge bg-{{ t.status|badge }}">{{ t.status }}</span></div>
+    <div class="small text-secondary">To: {{ t.to_email }} · Verification: {{ t.verification_status }}</div>
+    {% if t.status in ('pending', 'verified') %}<form method="post" action="{{ url_for('ownership.cancel', tid=t.id) }}" class="mt-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>{% endif %}
+  </div>{% else %}<p class="text-secondary small mb-0">No outgoing transfers.</p>{% endfor %}</div></div>
+</div>{% endblock %}

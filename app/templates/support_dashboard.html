@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block crumb %}Customer Support Desk{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Customer Support Queue · {{ company.name }}</h3><p>Verify invoices, inspect AI damage checks and advance claims for approval.</p></div></div>
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card kpi"><div class="ic ic-y"><i class="bi bi-inbox"></i></div><div><small>Review Queue</small><h2>{{ queue|length }}</h2></div></div></div>
+  <div class="col-md-4"><div class="card kpi"><div class="ic ic-r"><i class="bi bi-exclamation-triangle"></i></div><div><small>Escalated</small><h2>{{ escalated|length }}</h2></div></div></div>
+  <div class="col-md-4"><div class="card kpi"><div class="ic ic-i"><i class="bi bi-clipboard2-check"></i></div><div><small>Total Claims</small><h2>{{ all_claims|length }}</h2></div></div></div>
+</div>
+<div class="card p-3"><h6>Active Support Review Queue</h6><div class="table-responsive"><table class="table table-hover table-sm align-middle"><thead><tr><th>Claim</th><th>Customer</th><th>Product</th><th>Warranty Valid?</th><th>Status</th><th></th></tr></thead><tbody>
+{% for c in queue %}<tr><td><b>{{ c.ref }}</b>{% if c.escalated %} <span class="badge bg-danger">Escalated</span>{% endif %}</td><td>{{ c.item.owner.email }}</td><td>{{ c.item.title }}</td>
+<td>{{ 'Yes' if c.warranty_valid_at_submission else 'Check' }}</td><td><span class="badge bg-{{ c.status|badge }}">{{ c.status }}</span></td>
+<td><a class="btn btn-sm btn-primary" href="{{ url_for('claims.detail', cid=c.id) }}">Verify &amp; Review</a></td></tr>
+{% else %}<tr><td colspan="6" class="text-muted">Support queue is clear.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

@@ -1,0 +1,8 @@
+{% extends "base.html" %}{% block pub_body %}<div class="container"><div class="card auth-wrap"><div class="row g-0"><div class="col-md-5 auth-side"><h3 class="mb-3">Start your vault</h3><p class="opacity-75">Personal vault + enterprise warranty workflows.</p>
+<ul class="p-0 mt-4"><li><i class="bi bi-check2-circle"></i> Upload receipts &amp; warranties</li><li><i class="bi bi-check2-circle"></i> Track claims &amp; book service</li><li><i class="bi bi-check2-circle"></i> Secure ownership transfers</li></ul></div>
+<div class="col-md-7 auth-form"><h4 class="mb-4">Create your account</h4><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input class="form-control mb-3" name="name" placeholder="Full name" required>
+<input class="form-control mb-3" name="email" type="email" placeholder="Email address" required>
+<input class="form-control mb-3" name="phone" placeholder="Phone number (optional)">
+<div class="row g-2 mb-4"><div class="col"><input class="form-control" name="password" type="password" placeholder="Password (6+)" required></div><div class="col"><input class="form-control" name="confirm" type="password" placeholder="Confirm" required></div></div>
+<button class="btn btn-primary w-100 py-2">Create account</button></form><p class="text-center mt-4 mb-0 text-secondary">Already registered? <a href="{{ url_for('auth.login') }}">Login</a></p></div></div></div></div>{% endblock %}

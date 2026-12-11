@@ -1,0 +1,20 @@
+{% extends "base.html" %}{% block crumb %}My Appointments{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Service Appointments</h3><p>Book, reschedule or cancel service centre visits.</p></div>
+<a class="btn btn-primary" href="{{ url_for('service_centre.book') }}"><i class="bi bi-calendar-plus"></i> Book appointment</a></div>
+<div class="card p-3"><div class="table-responsive"><table class="table table-hover align-middle"><thead><tr><th>Ref</th><th>Product</th><th>Service Centre</th><th>Date &amp; Slot</th><th>Type</th><th>Status</th><th>Actions</th></tr></thead><tbody>
+{% for a in appointments %}<tr>
+  <td><b>{{ a.appointment_ref }}</b></td><td>{{ a.item.title }}</td><td>{{ a.service_centre.name }}</td>
+  <td>{{ a.appointment_date }} · {{ a.slot_start }}-{{ a.slot_end }}</td><td>{{ a.service_type }}</td>
+  <td><span class="badge bg-{{ a.status|badge }}">{{ a.status }}</span></td>
+  <td class="d-flex gap-1">
+    {% if a.status not in ('completed', 'cancelled') %}
+    <form method="post" action="{{ url_for('service_centre.reschedule', aid=a.id) }}" class="d-flex gap-1">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+      <input type="date" name="appointment_date" min="{{ today }}" class="form-control form-control-sm" required>
+      <select name="slot_start" class="form-select form-select-sm">{% for s,e in slots %}<option value="{{ s }}">{{ s }}-{{ e }}</option>{% endfor %}</select>
+      <button class="btn btn-sm btn-outline-primary">Reschedule</button>
+    </form>
+    <form method="post" action="{{ url_for('service_centre.cancel', aid=a.id) }}" onsubmit="return confirm('Cancel appointment?')"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><button class="btn btn-sm btn-outline-danger">Cancel</button></form>
+    {% endif %}
+  </td>
+</tr>{% else %}<tr><td colspan="7" class="text-center py-4 text-muted">No appointments booked yet.</td></tr>{% endfor %}</tbody></table></div></div>{% endblock %}

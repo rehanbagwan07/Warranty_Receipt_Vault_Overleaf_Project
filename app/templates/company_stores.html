@@ -1,0 +1,13 @@
+{% extends "base.html" %}{% block crumb %}Stores{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Retail Stores · {{ company.name }}</h3></div></div>
+<div class="row g-4"><div class="col-lg-8"><div class="card p-3"><table class="table table-sm align-middle"><thead><tr><th>Code</th><th>Store</th><th>City</th><th>Manager</th></tr></thead><tbody>
+{% for s in stores %}<tr><td><code>{{ s.code }}</code></td><td><b>{{ s.name }}</b></td><td>{{ s.city }}</td><td>{{ s.manager.name if s.manager else 'Unassigned' }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No stores created yet.</td></tr>{% endfor %}</tbody></table></div></div>
+<div class="col-lg-4"><div class="card p-4"><h6>Add Store</h6><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input class="form-control mb-2" name="name" placeholder="Store name" required>
+<input class="form-control mb-2" name="code" placeholder="Store code (e.g. STR-01)" required>
+<input class="form-control mb-2" name="city" placeholder="City">
+<input class="form-control mb-2" name="state" placeholder="State">
+<input class="form-control mb-2" name="phone" placeholder="Phone">
+<select class="form-select mb-3" name="manager_user_id"><option value="">Assign manager (optional)</option>{% for m in managers %}<option value="{{ m.user_id }}">{{ m.user.name }}</option>{% endfor %}</select>
+<button class="btn btn-primary w-100">Create store</button></form></div></div></div>{% endblock %}

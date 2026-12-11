@@ -1,0 +1,40 @@
+{% extends "base.html" %}{% block crumb %}Submit Claim{% endblock %}{% block body %}
+<div class="card p-4 mx-auto" style="max-width:760px"><h4>Submit Warranty Claim</h4><p class="text-secondary small">Automated pre-checks verify ownership, warranty coverage, purchase date and duplicate claims without auto-rejecting.</p>
+<form method="post" enctype="multipart/form-data"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<div class="row g-3 mb-3">
+  <div class="col-md-7"><label class="form-label">Select Product *</label>
+  <select class="form-select" name="item_id" id="itemSelect" required>{% for it in items %}<option value="{{ it.id }}" {{ 'selected' if it.id==selected_iid }}>{{ it.title }} ({{ it.status }} · exp {{ it.expiry_date or '—' }})</option>{% endfor %}</select></div>
+  <div class="col-md-5"><label class="form-label">Applicable Warranty Coverage</label>
+  <select class="form-select" name="coverage_id" id="coverageSelect"><option value="">Primary Product Warranty</option></select></div>
+</div>
+<div class="row g-3 mb-3">
+  <div class="col-md-6"><label class="form-label">Issue Category</label><select class="form-select" name="issue_category">{% for ic in issue_categories %}<option>{{ ic }}</option>{% endfor %}</select></div>
+  <div class="col-md-6"><label class="form-label">Priority</label><select class="form-select" name="priority"><option>Normal</option><option>Low</option><option>High</option><option>Urgent</option></select></div>
+</div>
+<div class="mb-3"><label class="form-label">Problem Description *</label><textarea class="form-control" name="issue" rows="3" required placeholder="Describe symptoms, error codes or visible damage"></textarea></div>
+<div class="row g-3 mb-3">
+  <div class="col-md-6"><label class="form-label">Damage Photographs (runs AI-assisted inspection)</label><input class="form-control" type="file" name="damage_photos" multiple accept=".jpg,.jpeg,.png"></div>
+  <div class="col-md-6"><label class="form-label">Supporting Invoice / Document</label><input class="form-control" type="file" name="invoice_doc" accept=".jpg,.jpeg,.png,.pdf"></div>
+</div>
+<div class="d-flex gap-2">
+  <button class="btn btn-primary" name="action" value="submit">Submit claim</button>
+  <button class="btn btn-outline-secondary" name="action" value="draft">Save as draft</button>
+</div></form></div>{% endblock %}
+{% block scripts %}<script>
+const COV_MAP = {
+  {% for it in items %}
+  "{{ it.id }}": [{% for c in it.coverages %}{"id": {{ c.id }}, "label": {{ (c.title ~ ' (' ~ c.coverage_type ~ ' · ' ~ c.status ~ ')')|tojson }}},{% endfor %}],
+  {% endfor %}
+};
+function syncCov(){
+  const iid = document.getElementById('itemSelect')?.value;
+  const sel = document.getElementById('coverageSelect');
+  if(!sel) return;
+  sel.innerHTML = '<option value="">Primary Product Warranty</option>';
+  (COV_MAP[iid] || []).forEach(c => {
+    const o = document.createElement('option'); o.value = c.id; o.textContent = c.label; sel.appendChild(o);
+  });
+}
+document.getElementById('itemSelect')?.addEventListener('change', syncCov);
+syncCov();
+</script>{% endblock %}

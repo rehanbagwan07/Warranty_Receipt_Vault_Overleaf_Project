@@ -1,0 +1,22 @@
+{% extends "base.html" %}{% block crumb %}Transfer {{ tr.transfer_ref }}{% endblock %}{% block body %}
+<div class="card p-4 mx-auto" style="max-width:600px">
+  <h4>Ownership Transfer · {{ tr.transfer_ref }}</h4>
+  <p class="text-secondary">Product: <b>{{ tr.item.title }}</b> · From: {{ tr.from_user.email }} · Status: <span class="badge bg-{{ tr.status|badge }}">{{ tr.status }}</span></p>
+  <p class="small">Original purchase date ({{ tr.item.purchase_date }}) and remaining warranty until <b>{{ tr.item.expiry_date }}</b> will be preserved.</p>
+  {% if tr.status == 'pending' %}
+  <form method="post" action="{{ url_for('ownership.verify', tid=tr.id) }}" class="mb-3"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <label class="form-label">Enter 6-digit Verification OTP</label>
+    <input class="form-control mb-2" name="otp" placeholder="6-digit OTP" value="{{ token }}">
+    <button class="btn btn-primary">Verify OTP</button>
+  </form>
+  {% elif tr.status == 'verified' %}
+  <form method="post" action="{{ url_for('ownership.accept', tid=tr.id) }}" class="mb-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <button class="btn btn-success w-100">Accept Ownership Transfer</button>
+  </form>
+  {% endif %}
+  {% if tr.status in ('pending', 'verified') %}
+  <form method="post" action="{{ url_for('ownership.reject', tid=tr.id) }}" class="mt-2"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+    <div class="input-group"><input class="form-control form-control-sm" name="reason" placeholder="Optional rejection reason"><button class="btn btn-sm btn-outline-danger">Reject</button></div>
+  </form>
+  {% endif %}
+</div>{% endblock %}

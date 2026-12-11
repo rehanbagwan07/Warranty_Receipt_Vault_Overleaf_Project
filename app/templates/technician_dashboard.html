@@ -1,0 +1,35 @@
+{% extends "base.html" %}{% block crumb %}Technician Workspace{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Service Technician Dashboard</h3><p>Manage assigned repairs, today's appointments and repair documentation.</p></div></div>
+<div class="row g-3 mb-4">
+{% for l,v,ic,cl in [('Assigned Jobs',stats['assigned'],'wrench','i'),("Today's Appointments",stats['today'],'calendar-event','c'),('Pending Start',stats['pending'],'hourglass-split','y'),('Active Repairs',stats['active'],'gear-wide-connected','y'),('Completed',stats['completed'],'check2-circle','g')] %}
+<div class="col-6 col-lg"><div class="card kpi"><div class="ic ic-{{ cl }}"><i class="bi bi-{{ ic }}"></i></div><div><small>{{ l }}</small><h2>{{ v }}</h2></div></div></div>{% endfor %}</div>
+
+<div class="row g-4"><div class="col-lg-7">
+  <div class="card p-3 mb-3"><h6>Assigned Repair Claims</h6>
+  {% for c in assigned_claims %}
+  <div class="border rounded p-3 mb-2">
+    <div class="d-flex justify-content-between"><b>{{ c.ref }} · {{ c.item.title }}</b><span class="badge bg-{{ c.status|badge }}">{{ c.status }}</span></div>
+    <div class="small text-secondary mb-2">Customer: {{ c.item.owner.name }} · Issue: {{ c.issue }}</div>
+    <form method="post" action="{{ url_for('service_centre.technician_update_repair') }}" enctype="multipart/form-data" class="row g-2">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token() }}"><input type="hidden" name="claim_id" value="{{ c.id }}">
+      <div class="col-md-4"><select class="form-select form-select-sm" name="status"><option value="in_progress">Repair In Progress</option><option value="waiting_for_parts">Waiting for Parts</option><option value="completed">Completed</option></select></div>
+      <div class="col-md-8"><input class="form-control form-control-sm" name="diagnosis" placeholder="Diagnosis"></div>
+      <div class="col-md-6"><input class="form-control form-control-sm" name="repair_performed" placeholder="Repair performed"></div>
+      <div class="col-md-6"><input class="form-control form-control-sm" name="parts_replaced" placeholder="Parts replaced"></div>
+      <div class="col-md-4"><input class="form-control form-control-sm" type="number" step="0.01" name="repair_cost" placeholder="Cost (0 if warranty)"></div>
+      <div class="col-md-5"><input class="form-control form-control-sm" type="file" name="repair_photos" multiple accept=".jpg,.jpeg,.png"></div>
+      <div class="col-md-3"><button class="btn btn-sm btn-primary w-100">Update repair</button></div>
+    </form>
+  </div>
+  {% else %}<p class="text-secondary small mb-0">No claims currently assigned to you.</p>{% endfor %}</div>
+</div>
+
+<div class="col-lg-5">
+  <div class="card p-3 mb-3"><h6>Today's Appointments</h6>
+  {% for a in todays_appointments %}<div class="border-top py-2 small"><b>{{ a.slot_start }} · {{ a.item.title }}</b><div class="text-secondary">{{ a.customer.name }} · {{ a.problem_description }}</div></div>
+  {% else %}<p class="text-secondary small mb-0">No appointments scheduled for today.</p>{% endfor %}</div>
+
+  <div class="card p-3"><h6>Recent Repair Logs</h6>
+  {% for r in repairs %}<div class="border-top py-2 small"><b>Item #{{ r.item_id }}</b> <span class="badge bg-{{ r.status|badge }}">{{ r.status }}</span><div>{{ r.repair_performed or r.diagnosis }}</div></div>
+  {% else %}<p class="text-secondary small mb-0">No repair logs yet.</p>{% endfor %}</div>
+</div></div>{% endblock %}

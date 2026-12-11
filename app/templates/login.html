@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block pub_body %}<div class="container"><div class="card auth-wrap"><div class="row g-0"><div class="col-md-5 auth-side"><h3 class="mb-3">Welcome back</h3><p class="opacity-75">Your warranties, claims and service workflows in one secure place.</p>
+<ul class="p-0 mt-4"><li><i class="bi bi-check2-circle"></i> OCR receipt &amp; invoice digitization</li><li><i class="bi bi-check2-circle"></i> Multi-tenant enterprise RBAC</li><li><i class="bi bi-check2-circle"></i> End-to-end claims &amp; repairs</li></ul></div>
+<div class="col-md-7 auth-form"><h4 class="mb-4">Login to your account</h4><form method="post"><input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<label class="form-label small fw-semibold">Email</label><input class="form-control mb-3" name="email" type="email" placeholder="you@example.com" required autofocus>
+<label class="form-label small fw-semibold">Password</label><input class="form-control mb-2" name="password" type="password" placeholder="••••••••" required>
+<div class="text-end mb-3"><a class="small" href="{{ url_for('auth.forgot_password') }}">Forgot password?</a></div>
+<button class="btn btn-primary w-100 py-2">Login</button></form><p class="text-center mt-4 mb-0 text-secondary">New here? <a href="{{ url_for('auth.register') }}">Create an account</a></p></div></div></div></div>{% endblock %}

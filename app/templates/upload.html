@@ -1,0 +1,37 @@
+{% extends "base.html" %}{% block crumb %}Upload bills{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Upload bills</h3><p>Drop your bills. We read, name and save every detail automatically.</p></div></div>
+<div class="card p-4 mx-auto" style="max-width:820px"><label id="drop" class="drop w-100 d-block" style="cursor:pointer"><i class="bi bi-cloud-arrow-up"></i>
+<h5 class="mt-2">Drag &amp; drop bills here, or click to browse</h5><p class="text-secondary mb-0">JPG, PNG or PDF · up to 5 MB each · multiple files supported</p>
+<input id="file" type="file" multiple hidden accept=".jpg,.jpeg,.png,.pdf"></label>
+<div class="pipe"><span>1 Upload</span><span>2 Clean image</span><span>3 Read text (OCR)</span><span>4 Extract fields</span><span>5 Auto-name &amp; save</span></div>
+<div id="results"></div></div>{% endblock %}
+{% block scripts %}<script>
+const csrf=document.querySelector('meta[name=csrf]').content,drop=document.getElementById('drop'),inp=document.getElementById('file'),out=document.getElementById('results');
+function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e}
+function cell(l,v){const d=el('div');d.append(el('small','',l),el('b','',v));return d}
+const tone={'Active':'success','Expiring Soon':'warning','Expired':'danger'};
+async function send(file){
+  const card=el('div','res'),head=el('div','d-flex justify-content-between align-items-center'),
+        left=el('div'),name=el('div','fw-semibold',file.name),state=el('div','small text-secondary','Analysing bill…');
+  left.append(name,state);const spin=el('div','spinner-border spinner-border-sm text-primary');head.append(left,spin);card.append(head);out.prepend(card);
+  const fd=new FormData();fd.append('file',file);
+  try{
+    const r=await fetch('/upload/ajax',{method:'POST',body:fd,headers:{'X-CSRFToken':csrf}});
+    const j=await r.json().catch(()=>({ok:false,error:'Unexpected response. Please log in again.'}));
+    spin.remove();
+    if(!j.ok){state.textContent=j.error;state.className='small text-danger';return}
+    name.textContent=j.title;state.textContent=j.read?'Saved automatically':'Saved, but no text could be read. Open it to add details.';
+    state.className='small '+(j.read?'text-success':'text-warning');
+    head.append(el('span','pill pill-'+(tone[j.status]||'secondary'),j.status));
+    const g=el('div','g');
+    g.append(cell('Store',j.store||'—'),cell('Date',j.date),cell('Amount',j.amount==null?'—':Number(j.amount).toLocaleString()),
+      cell('Category',j.category),cell('Warranty',j.months+' months'),cell('Expires',j.expiry),cell('Serial',j.serial||'—'));
+    const a=el('a','btn btn-sm btn-outline-primary mt-3','Open item');a.href=j.url;card.append(g,a);
+  }catch(e){spin.remove();state.textContent='Upload failed. Check your connection.';state.className='small text-danger'}
+}
+async function run(files){for(const f of files){await send(f)}}
+inp.onchange=()=>{run(inp.files);inp.value=''};
+['dragover','dragenter'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',ev=>run(ev.dataTransfer.files));
+</script>{% endblock %}

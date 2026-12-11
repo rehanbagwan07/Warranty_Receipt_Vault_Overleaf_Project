@@ -1,0 +1,5 @@
+{% extends "base.html" %}{% block crumb %}Company Customers{% endblock %}{% block body %}
+<div class="page-head"><div><h3>Company Customers · {{ company.name }}</h3></div></div>
+<div class="card p-3"><table class="table table-sm align-middle"><thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Registered Products</th></tr></thead><tbody>
+{% for u in customers %}<tr><td><b>{{ u.name }}</b></td><td>{{ u.email }}</td><td>{{ u.phone or '—' }}</td><td>{{ product_counts[u.id] }}</td></tr>
+{% else %}<tr><td colspan="4" class="text-muted">No customers associated yet.</td></tr>{% endfor %}</tbody></table></div>{% endblock %}
